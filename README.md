@@ -69,5 +69,5 @@ npm run build  # TypeScript 类型检查 + 前端生产构建
 ## 第三方素材与许可说明
 
 - 叉车与部分道具模型来源于 NVIDIA SimReady（CC BY 4.0）。
-- 月台木箱/托盘点缀参考 [Polyfork](https://polyfork.dev/)（[许可说明](https://polyfork.dev/licensing)：可商用，禁止作为素材包单独再分发）。
+- 月台木箱/托盘点缀兼容 [Polyfork](https://polyfork.dev/) 模型（`timber-crate-ba0739.glb`、`freight-crate-and-sack-f49cbb.glb`、`material-pallet-6af263.glb`）。遵循其[许可说明](https://polyfork.dev/licensing)（禁止公开仓库再分发原始素材文件），本仓库不包含这些 `.glb` 文件；缺失时主场景与全部仓储功能正常运行，如需显示装饰点缀可自行从官网下载放入 `apps/web/public/polyfork/`。
 - 本项目源码采用 [MIT License](LICENSE) 开源。
