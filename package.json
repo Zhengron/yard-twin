@@ -1,0 +1,27 @@
+{
+  "name": "yard-twin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @yard-twin/domain && npm run test -w @yard-twin/api && npm run test -w @yard-twin/web",
+    "typecheck": "npm run typecheck -w @yard-twin/domain && npm run typecheck -w @yard-twin/api && npm run typecheck -w @yard-twin/web",
+    "build": "npm run typecheck && npm run build -w @yard-twin/web",
+    "dev": "node scripts/dev.mjs",
+    "start:api": "npm run start -w @yard-twin/api",
+    "start:web": "npm run dev -w @yard-twin/web"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "puppeteer-core": "^25.16.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

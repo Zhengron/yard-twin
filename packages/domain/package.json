@@ -1,0 +1,13 @@
+{
+  "name": "@yard-twin/domain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "tsx --test src/location.test.ts src/inventory.test.ts src/layout.test.ts src/scale.test.ts src/forklift.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

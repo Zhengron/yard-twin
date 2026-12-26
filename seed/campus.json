@@ -1,0 +1,110 @@
+{
+  "park": { "code": "P01", "name": "临港示例园区", "width": 240, "depth": 160 },
+  "binCapacity": 80,
+  "inventory": {
+    "targetCount": 542,
+    "seed": 20261031,
+    "qtyMin": 12,
+    "qtySpan": 36,
+    "epoch": "2026-10-01T00:00:00.000Z"
+  },
+  "locked": [
+    "P01-WH01-A-01-01-01-2",
+    "P01-WH01-A-02-01-01-2",
+    "P01-WH01-B-01-01-01-2",
+    "P01-WH01-B-02-01-01-2",
+    "P01-WH02-R-01-01-01-2",
+    "P01-WH02-R-02-01-01-2",
+    "P01-WH01-A-01-02-01-1",
+    "P01-WH01-B-01-02-01-1"
+  ],
+  "warehouses": [
+    {
+      "code": "WH01",
+      "name": "成品仓",
+      "x": 36,
+      "z": 42,
+      "w": 64,
+      "d": 36,
+      "h": 11,
+      "zones": [
+        {
+          "code": "A",
+          "name": "A区",
+          "aisles": 6,
+          "racks": 11,
+          "levels": 4,
+          "originX": 1.3,
+          "originZ": 1.6,
+          "pitchX": 2.85,
+          "pitchZ": 5.5,
+          "bayX": 2.45,
+          "slotZ": 1.05,
+          "levelH": 1.55,
+          "baseY": 0.12
+        },
+        {
+          "code": "B",
+          "name": "B区",
+          "aisles": 6,
+          "racks": 10,
+          "levels": 4,
+          "originX": 33.9,
+          "originZ": 1.6,
+          "pitchX": 2.85,
+          "pitchZ": 5.5,
+          "bayX": 2.45,
+          "slotZ": 1.05,
+          "levelH": 1.55,
+          "baseY": 0.12
+        }
+      ]
+    },
+    {
+      "code": "WH02",
+      "name": "原料仓",
+      "x": 156,
+      "z": 48,
+      "w": 50,
+      "d": 28,
+      "h": 9,
+      "zones": [
+        {
+          "code": "R",
+          "name": "原料区",
+          "aisles": 5,
+          "racks": 16,
+          "levels": 5,
+          "originX": 1.4,
+          "originZ": 1.5,
+          "pitchX": 2.9,
+          "pitchZ": 5.1,
+          "bayX": 2.5,
+          "slotZ": 1.05,
+          "levelH": 1.55,
+          "baseY": 0.12
+        }
+      ]
+    }
+  ],
+  "docks": [
+    { "code": "D1", "name": "1号月台", "warehouse": "WH01", "x": 42, "z": 78, "w": 12, "d": 7, "status": "free", "hold": null },
+    { "code": "D2", "name": "2号月台", "warehouse": "WH01", "x": 62, "z": 78, "w": 12, "d": 7, "status": "occupied", "hold": "vehicle:V02" },
+    { "code": "D3", "name": "3号月台", "warehouse": "WH02", "x": 164, "z": 76, "w": 12, "d": 7, "status": "free", "hold": null },
+    { "code": "D4", "name": "4号月台", "warehouse": "WH02", "x": 184, "z": 76, "w": 12, "d": 7, "status": "free", "hold": null }
+  ],
+  "vehicles": [
+    { "code": "V01", "name": "沪A·仓01", "status": "transit", "x": 218, "z": 62, "dock": null },
+    { "code": "V02", "name": "沪A·仓02", "status": "docked", "x": 68, "z": 86, "dock": "D2" }
+  ],
+  "skus": [
+    { "id": "FG-BOX", "name": "纸箱成品", "kind": "finished" },
+    { "id": "FG-MOTOR", "name": "电机总成", "kind": "finished" },
+    { "id": "FG-PANEL", "name": "面板组件", "kind": "finished" },
+    { "id": "FG-CABLE", "name": "线束", "kind": "finished" },
+    { "id": "FG-LABEL", "name": "标签卷", "kind": "finished" },
+    { "id": "RM-STEEL", "name": "冷轧钢板", "kind": "raw" },
+    { "id": "RM-RESIN", "name": "树脂粒", "kind": "raw" },
+    { "id": "RM-CARTON", "name": "瓦楞纸板", "kind": "raw" }
+  ]
+}
