@@ -2,24 +2,57 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
+function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.lineTo(x + w - r, y)
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r)
+  ctx.lineTo(x + w, y + h - r)
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  ctx.lineTo(x + r, y + h)
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r)
+  ctx.lineTo(x, y + r)
+  ctx.quadraticCurveTo(x, y, x + r, y)
+  ctx.closePath()
+}
+
 function useLabelTexture(text: string, accent: string) {
   return useMemo(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 384
+    canvas.width = 416
     canvas.height = 144
     const context = canvas.getContext('2d')
     if (!context) return null
-    context.clearRect(0, 0, 384, 144)
-    context.fillStyle = 'rgba(15,27,40,0.94)'
-    context.fillRect(8, 20, 368, 104)
+    context.clearRect(0, 0, 416, 144)
+
+    // Soft glass pill with subtle top-to-bottom gradient
+    const gradient = context.createLinearGradient(0, 18, 0, 126)
+    gradient.addColorStop(0, 'rgba(18, 35, 52, 0.94)')
+    gradient.addColorStop(1, 'rgba(9, 19, 30, 0.96)')
+    context.save()
+    context.shadowColor = 'rgba(0, 0, 0, 0.55)'
+    context.shadowBlur = 14
+    context.shadowOffsetY = 4
+    roundedRect(context, 14, 20, 388, 102, 22)
+    context.fillStyle = gradient
+    context.fill()
+    context.restore()
+
+    // Crisp hairline border + accent indicator bar
+    roundedRect(context, 14, 20, 388, 102, 22)
     context.strokeStyle = accent
     context.lineWidth = 3
-    context.strokeRect(8, 20, 368, 104)
-    context.fillStyle = '#f4efe4'
-    context.font = '600 40px Microsoft YaHei, sans-serif'
+    context.stroke()
+
+    roundedRect(context, 28, 42, 8, 58, 4)
+    context.fillStyle = accent
+    context.fill()
+
+    context.fillStyle = '#f2f9fc'
+    context.font = '600 40px "Segoe UI", "Microsoft YaHei", sans-serif'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
-    context.fillText(text, 192, 72, 340)
+    context.fillText(text, 214, 72, 332)
     const texture = new THREE.CanvasTexture(canvas)
     texture.colorSpace = THREE.SRGBColorSpace
     return texture

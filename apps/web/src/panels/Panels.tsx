@@ -102,14 +102,18 @@ export function Tree({
       <button type="button" className={selection.kind === 'park' ? 'on' : ''} onClick={onPark}>
         {snapshot.park.code} {snapshot.park.name}
       </button>
-      {snapshot.warehouses.map((warehouse) => (
+      {snapshot.warehouses.map((warehouse) => {
+        const whBins = snapshot.bins.filter((bin) => bin.warehouse === warehouse.code)
+        const whOcc = whBins.filter((bin) => bin.status === 'occupied').length
+        return (
         <div key={warehouse.code} className="branch">
           <button
             type="button"
-            className={selection.kind === 'warehouse' && selection.code === warehouse.code ? 'on' : ''}
+            className={`branch-btn${selection.kind === 'warehouse' && selection.code === warehouse.code ? ' on' : ''}`}
             onClick={() => onWarehouse(warehouse.code)}
           >
-            {warehouse.code} {warehouse.name}
+            <span>{warehouse.code} {warehouse.name}</span>
+            <small className="branch-stat">{whOcc}/{whBins.length}</small>
           </button>
           {warehouse.zones.map((zone) => (
             <div key={zone.code} className="zone">
@@ -135,7 +139,8 @@ export function Tree({
             </div>
           ))}
         </div>
-      ))}
+        )
+      })}
     </nav>
   )
 }
@@ -163,13 +168,16 @@ function OrderList({
     <div className="orders">
       <h3>最近单据</h3>
       {orders.slice(0, 8).map((order) => (
-        <article key={order.id}>
-          <button type="button" onClick={() => onOpen(order)}>
-            <b>
-              {ORDER_TYPE[order.type]} {order.id}
-            </b>
-            <span>
-              {ORDER_STATUS[order.status]} · {order.skuId ?? '—'} · {order.qty} 件
+        <article key={order.id} className={`order-card order-${order.status}`}>
+          <button type="button" className="order-summary" onClick={() => onOpen(order)}>
+            <div className="order-head">
+              <b>
+                <em className={`order-type type-${order.type}`}>{ORDER_TYPE[order.type]}</em> {order.id}
+              </b>
+              <span className={`order-badge status-${order.status}`}>{ORDER_STATUS[order.status]}</span>
+            </div>
+            <span className="order-meta">
+              {order.skuId ?? '—'} · {order.qty} 件
             </span>
           </button>
           {order.reason ? <p>{order.reason}</p> : null}
@@ -271,6 +279,8 @@ export function SidePanel({
   onApplyScale: (field: string, value: number) => void
 }) {
   const warehouse = snapshot.warehouses.find((item) => item.code === (selection.kind === 'warehouse' ? selection.code : interior))
+  const warehouseBins = warehouse ? snapshot.bins.filter((item) => item.warehouse === warehouse.code) : []
+  const warehouseOccupied = warehouseBins.filter((item) => item.status === 'occupied').length
   const bin = selection.kind === 'bin' ? snapshot.bins.find((item) => item.code === selection.code) : undefined
   const rack = selection.kind === 'rack' ? snapshot.racks.find((item) => item.code === selection.code) : undefined
   const dock = selection.kind === 'dock' ? snapshot.docks.find((item) => item.code === selection.code) : undefined
@@ -320,20 +330,33 @@ export function SidePanel({
           </p>
         ) : null}
         {warehouse && (selection.kind === 'warehouse' || interior) ? (
-          <div className="row">
-            <p>
-              {warehouse.code} {warehouse.name}
-            </p>
-            {interior === warehouse.code ? (
-              <button type="button" className="ghost" onClick={onLeave}>
-                返回园区
-              </button>
-            ) : (
-              <button type="button" onClick={() => onEnter(warehouse.code)}>
-                进入仓库
-              </button>
-            )}
-          </div>
+          <>
+            <div className="row">
+              <p>
+                {warehouse.code} {warehouse.name}
+              </p>
+              {interior === warehouse.code ? (
+                <button type="button" className="ghost" onClick={onLeave}>
+                  返回园区
+                </button>
+              ) : (
+                <button type="button" onClick={() => onEnter(warehouse.code)}>
+                  进入仓库
+                </button>
+              )}
+            </div>
+            {!bin && warehouseBins.length > 0 ? (
+              <div className="capacity-meter compact">
+                <label htmlFor="wh-occupancy">
+                  仓内占用率{' '}
+                  <strong>
+                    {warehouseOccupied} / {warehouseBins.length} ({Math.round((warehouseOccupied / warehouseBins.length) * 100)}%)
+                  </strong>
+                </label>
+                <meter id="wh-occupancy" min={0} max={warehouseBins.length} value={warehouseOccupied} aria-label="仓内占用率" />
+              </div>
+            ) : null}
+          </>
         ) : null}
         {dock ? (
           <p>

@@ -295,7 +295,7 @@ export function App() {
         />
         <div className="viewport">
           <div className="scene-heading" aria-live="polite">
-            <span>空间视图 / {interior ?? snapshot.park.code}</span>
+            <span><i className="live-dot" aria-hidden="true" />空间视图 / {interior ?? snapshot.park.code}</span>
             <strong>{interior ? snapshot.warehouses.find(item => item.code === interior)?.name : snapshot.park.name}</strong>
             <small>拖动旋转 · 滚轮缩放 · 点击定位</small>
           </div>

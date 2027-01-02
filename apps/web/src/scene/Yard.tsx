@@ -1,5 +1,5 @@
 import { filterBins, type StatusFilter } from './statusFilter.ts'
-import { AdaptiveDpr, Edges, OrbitControls } from '@react-three/drei'
+import { AdaptiveDpr, Edges, Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -10,6 +10,7 @@ import type { ForkFrame } from '@yard-twin/domain'
 import { Cartons, deckHeight, InteriorFloor, RackFrames } from './interior.tsx'
 import { Label } from './label.tsx'
 import { Conveyor, DockPallet, Forklift, YardCargoAccent, type ForkDrive } from './props.tsx'
+import { createYardGroundTexture } from './textures.ts'
 
 const STATUS_COLOR: Record<BinGeom['status'], string> = {
   empty: '#9aa6af',
@@ -189,10 +190,12 @@ function Building({
 }
 
 function DockMesh({ dock, onSelect }: { dock: DockGeom; onSelect: (code: string) => void }) {
-  const color = dock.status === 'free' ? '#3e5c4c' : dock.status === 'reserved' ? '#e0a15a' : '#c4843c'
+  const color = dock.status === 'free' ? '#2f5d52' : dock.status === 'reserved' ? '#d99a4e' : '#c67d34'
   return (
     <group>
       <mesh
+        receiveShadow
+        castShadow
         position={[dock.x + dock.w / 2, 0.25, dock.z + dock.d / 2]}
         onClick={(event) => {
           event.stopPropagation()
@@ -200,8 +203,19 @@ function DockMesh({ dock, onSelect }: { dock: DockGeom; onSelect: (code: string)
         }}
       >
         <boxGeometry args={[dock.w, 0.5, dock.d]} />
-        <meshStandardMaterial color={color} />
+        <meshStandardMaterial color={color} roughness={0.55} metalness={0.18} />
       </mesh>
+      {/* Steel dock leveler plate & rubber bumpers along north/south edges */}
+      <mesh position={[dock.x + dock.w / 2, 0.515, dock.z + 0.55]}>
+        <boxGeometry args={[dock.w * 0.42, 0.03, 0.9]} />
+        <meshStandardMaterial color="#3c4c59" roughness={0.4} metalness={0.55} />
+      </mesh>
+      {[-0.36, 0.36].map((offset) => (
+        <mesh key={offset} position={[dock.x + dock.w * (0.5 + offset), 0.34, dock.z + dock.d + 0.08]}>
+          <boxGeometry args={[0.7, 0.36, 0.16]} />
+          <meshStandardMaterial color="#1d252c" roughness={0.85} metalness={0.05} />
+        </mesh>
+      ))}
       <Label occlude text={dock.code} position={[dock.x + dock.w / 2, 2.4, dock.z + dock.d / 2]} scale={4.5} />
     </group>
   )
@@ -245,6 +259,8 @@ export function YardScene({
   const openWarehouse = interior ? snapshot.warehouses.find((warehouse) => warehouse.code === interior) : undefined
   const selectedBin = selection.kind === 'bin' ? binIndex.get(selection.code) : undefined
   const selectedRack = selection.kind === 'rack' ? selection.code : ''
+  const groundTex = useMemo(() => createYardGroundTexture(), [])
+  useEffect(() => () => { groundTex?.dispose() }, [groundTex])
 
   return (
     <Canvas
@@ -253,17 +269,24 @@ export function YardScene({
       dpr={[1, 1.5]}
       performance={{ min: 0.75, max: 1, debounce: 250 }}
       camera={{ position: [pose.px, pose.py, pose.pz], fov: 48, near: 0.1, far: 2000 }}
-      gl={{ antialias: true, toneMappingExposure: 1.15 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
       onPointerMissed={onClear}
     >
-      <color attach="background" args={['#121816']} />
-      <fog attach="fog" args={['#121816', Math.max(320, snapshot.park.width), Math.max(980, snapshot.park.width * 4)]} />
-      <hemisphereLight args={['#e7f2f4', '#3a463c', 1.15]} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[90, 140, 30]} intensity={2.4} castShadow
+      <color attach="background" args={['#0d1520']} />
+      <fog attach="fog" args={['#0d1520', Math.max(320, snapshot.park.width), Math.max(980, snapshot.park.width * 4)]} />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} color="#e8f4ff" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[26, 8, 1]} />
+        <Lightformer form="rect" intensity={1.4} color="#fff2dc" position={[14, 7, 10]} rotation={[0, -Math.PI / 3, 0]} scale={[14, 5, 1]} />
+        <Lightformer form="rect" intensity={1.1} color="#7ab8d8" position={[-14, 6, -10]} rotation={[0, Math.PI / 3, 0]} scale={[16, 6, 1]} />
+        <Lightformer form="ring" intensity={0.6} color="#3a5163" position={[0, -6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[30, 30, 1]} />
+      </Environment>
+      <hemisphereLight args={['#dff0fb', '#2a3742', 0.95]} />
+      <ambientLight intensity={0.32} />
+      <directionalLight position={[90, 140, 30]} intensity={2.35} color="#fff8ee" castShadow
         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} shadow-normalBias={0.08}
         shadow-camera-left={-160} shadow-camera-right={160}
         shadow-camera-top={160} shadow-camera-bottom={-160} shadow-camera-far={450} />
+      <directionalLight position={[-80, 65, -70]} intensity={0.55} color="#9bc8e8" />
       <AdaptiveDpr />
       <CameraRig pose={pose} />
       <AnimationLoop active={fork !== null} />
@@ -284,15 +307,20 @@ export function YardScene({
         onClick={onClear}
       >
         <planeGeometry args={[snapshot.park.width, snapshot.park.depth]} />
-        <meshStandardMaterial color="#34434b" roughness={0.96} />
+        <meshStandardMaterial
+          map={groundTex}
+          color={groundTex ? '#b5c7d4' : '#2a3843'}
+          roughness={0.86}
+          metalness={0.08}
+        />
       </mesh>
 
-      <gridHelper args={[Math.min(snapshot.park.width, snapshot.park.depth), 40, '#415667', '#415667']}
+      <gridHelper args={[Math.min(snapshot.park.width, snapshot.park.depth), 40, '#364d60', '#2b3e4e']}
         position={[snapshot.park.width / 2, 0.018, snapshot.park.depth / 2]} />
       {snapshot.roads.map((road) => (
-        <mesh key={road.name} position={[road.x + road.w / 2, 0.05, road.z + road.d / 2]} rotation-x={-Math.PI / 2}>
+        <mesh key={road.name} receiveShadow position={[road.x + road.w / 2, 0.05, road.z + road.d / 2]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[road.w, road.d]} />
-          <meshStandardMaterial color="#394650" roughness={0.95} />
+          <meshStandardMaterial color="#313e49" roughness={0.84} metalness={0.06} />
         </mesh>
       ))}
 
