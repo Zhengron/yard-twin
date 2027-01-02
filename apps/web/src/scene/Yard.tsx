@@ -84,6 +84,7 @@ function BinLayer({
   onSelect: (code: string) => void
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null)
+  const invalidate = useThree((state) => state.invalidate)
   useEffect(() => {
     const current = mesh.current
     if (!current) return
@@ -97,7 +98,8 @@ function BinLayer({
       current.setMatrixAt(index, dummy.matrix)
     })
     current.instanceMatrix.needsUpdate = true
-  }, [bins])
+    invalidate()
+  }, [bins, invalidate])
   if (bins.length === 0) return null
   return (
     <instancedMesh
@@ -369,8 +371,8 @@ export function YardScene({
         {snapshot.docks.map((dock) => (
           <DockPallet key={`pallet-${dock.code}`} dock={dock} onSelect={(code) => onSelect({ kind: 'dock', code })} />
         ))}
-        <YardCargoAccent docks={snapshot.docks} warehouse={openWarehouse} />
       </Suspense>
+      <YardCargoAccent docks={snapshot.docks} warehouse={openWarehouse} />
 
       {selectedBin ? (
         <mesh position={[selectedBin.x, selectedBin.y, selectedBin.z]}>

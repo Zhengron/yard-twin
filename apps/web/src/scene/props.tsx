@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { DockGeom, ForkFrame, ForkMotion, VehicleGeom, WarehouseGeom } from '@yard-twin/domain'
 import { sampleForklift, yawForNosePlusZ } from '@yard-twin/domain'
@@ -23,9 +23,40 @@ useGLTF.preload(PROP.forklift, false, true)
 useGLTF.preload(PROP.pallet, false, true)
 useGLTF.preload(PROP.carton, false, true)
 useGLTF.preload(PROP.conveyor, false, true)
-useGLTF.preload(POLYFORK.timberCrate, false, true)
-useGLTF.preload(POLYFORK.freightCrate, false, true)
-useGLTF.preload(POLYFORK.materialPallet, false, true)
+
+let polyforkProbe: Promise<boolean> | null = null
+
+async function isGlbAvailable(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { method: 'HEAD' })
+    if (!response.ok) return false
+    const contentType = response.headers.get('content-type') ?? ''
+    return !contentType.includes('text/html')
+  } catch {
+    return false
+  }
+}
+
+function checkPolyforkAvailable(): Promise<boolean> {
+  if (!polyforkProbe) {
+    polyforkProbe = Promise.all(Object.values(POLYFORK).map(isGlbAvailable)).then((results) =>
+      results.every(Boolean),
+    )
+  }
+  return polyforkProbe
+}
+
+class OptionalPropBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  override render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 function prepare(source: THREE.Object3D, span: number, maxHeight: number, lockYaw = false) {
   const root = source.clone(true)
@@ -241,8 +272,7 @@ function accentPoses(docks: DockGeom[], warehouse?: WarehouseGeom): AccentPose[]
   return poses
 }
 
-/** Sparse Polyfork crates/pallets by docks and south channel. Decorative only. */
-export function YardCargoAccent({
+function YardCargoAccentModels({
   docks,
   warehouse,
 }: {
@@ -279,6 +309,34 @@ export function YardCargoAccent({
         </group>
       ))}
     </group>
+  )
+}
+
+/** Sparse Polyfork crates/pallets by docks and south channel. Optional decorative accents. */
+export function YardCargoAccent({
+  docks,
+  warehouse,
+}: {
+  docks: DockGeom[]
+  warehouse?: WarehouseGeom
+}) {
+  const [available, setAvailable] = useState(false)
+  useEffect(() => {
+    let active = true
+    void checkPolyforkAvailable().then((ok) => {
+      if (active) setAvailable(ok)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+  if (!available) return null
+  return (
+    <OptionalPropBoundary>
+      <Suspense fallback={null}>
+        <YardCargoAccentModels docks={docks} warehouse={warehouse} />
+      </Suspense>
+    </OptionalPropBoundary>
   )
 }
 

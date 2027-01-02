@@ -1,3 +1,4 @@
+import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { BinGeom, RackGeom, WarehouseGeom } from '@yard-twin/domain'
@@ -107,6 +108,7 @@ export function interiorStamps(warehouse: WarehouseGeom, racks: RackGeom[]): Sta
 
 function Blocks({ items, color }: { items: Block[]; color: string }) {
   const mesh = useRef<THREE.InstancedMesh>(null)
+  const invalidate = useThree((state) => state.invalidate)
   useEffect(() => {
     const current = mesh.current
     if (!current) return
@@ -119,7 +121,8 @@ function Blocks({ items, color }: { items: Block[]; color: string }) {
       current.setMatrixAt(index, dummy.matrix)
     })
     current.instanceMatrix.needsUpdate = true
-  }, [items])
+    invalidate()
+  }, [items, invalidate])
   if (items.length === 0) return null
   return (
     <instancedMesh castShadow receiveShadow ref={mesh} frustumCulled={false} args={[undefined, undefined, items.length]}>
@@ -249,6 +252,7 @@ export function Cartons({
     sx: Math.min(0.055, box.sx * 0.12), sy: 0.002, sz: box.sz * 0.995,
   })), [goods])
   const mesh = useRef<THREE.InstancedMesh>(null)
+  const invalidate = useThree((state) => state.invalidate)
   useEffect(() => {
     const current = mesh.current
     if (!current) return
@@ -261,7 +265,8 @@ export function Cartons({
       current.setMatrixAt(index, dummy.matrix)
     })
     current.instanceMatrix.needsUpdate = true
-  }, [goods])
+    invalidate()
+  }, [goods, invalidate])
   if (goods.length === 0) return null
   return (
     <group>

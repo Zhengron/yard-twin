@@ -132,7 +132,7 @@ export function applyMove(
 export function activePicks(orders: OrderView[]): PickMark[] {
   const open = orders
     .filter((order) => order.type === 'outbound' && order.status === 'reserved')
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
   const latest = open[open.length - 1]
   if (!latest) return []
   return latest.lines

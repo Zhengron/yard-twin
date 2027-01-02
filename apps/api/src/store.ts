@@ -333,12 +333,12 @@ export class Store {
     for (const bin of expanded.bins) {
       if (!this.geom.has(bin.code)) throw new HttpError(400, '这个尺寸会改变货位编号')
     }
-    this.spec = next
-    this.expanded = expanded
-    this.geom = new Map(expanded.bins.map((bin) => [bin.code, bin]))
     this.db
       .prepare('INSERT INTO layout_spec (id, spec) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET spec = excluded.spec')
       .run(JSON.stringify(next))
+    this.spec = next
+    this.expanded = expanded
+    this.geom = new Map(expanded.bins.map((bin) => [bin.code, bin]))
     return { snapshot: this.snapshot(), guide: guideFor(next, edit) }
   }
 
@@ -354,7 +354,7 @@ export class Store {
       const id = this.nextId('IB')
       if (dockCode) {
         const dock = this.dock(dockCode)
-        if (dock.hold) {
+        if (dock.hold || dock.status !== 'free') {
           this.insertOrder({ id, type: 'inbound', status: 'pending', skuId, qty, dockCode, reason: '月台占用中', stamp })
           return { order: this.one(id), snapshot: this.snapshot() }
         }
@@ -442,6 +442,7 @@ export class Store {
         const line = lines.find((item) => item.role === 'target')
         if (!line || !order.sku_id) throw new HttpError(400, '入库单缺少目标货位')
         const bin = this.binRow(line.binCode)
+        if (bin.qty + line.qty > bin.capacity) throw new HttpError(400, '货位容量不足，无法确认入库')
         const inboundAt = bin.inbound_at ?? stamp
         this.db
           .prepare("UPDATE bins SET status = 'occupied', sku_id = ?, qty = ?, inbound_at = ? WHERE code = ?")

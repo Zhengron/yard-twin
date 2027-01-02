@@ -2,8 +2,14 @@ import type { OrderView, ScaleAddress, ScaleEdit, SearchHit, SizeGuide, Snapshot
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
-  const data = (await response.json()) as T & { error?: string }
-  if (!response.ok) throw new Error(data.error ?? '请求失败')
+  let data: (T & { error?: string }) | null = null
+  try {
+    data = (await response.json()) as T & { error?: string }
+  } catch {
+    data = null
+  }
+  if (!response.ok) throw new Error(data?.error ?? `请求失败 (${response.status})`)
+  if (data === null) throw new Error('服务返回格式无效')
   return data
 }
 

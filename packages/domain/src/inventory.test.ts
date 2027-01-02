@@ -139,6 +139,9 @@ test('当前拣货高亮取最近一张已预约出库单', () => {
   }
   const newer: OrderView = { ...older, id: 'OB2', createdAt: '2026-10-31T02:00:00.000Z', lines: [{ binCode: 'B', qty: 1, pickSequence: 4, role: 'pick' }] }
   assert.deepEqual(activePicks([older, newer]), [{ binCode: 'B', sequence: 4, orderId: 'OB2' }])
+  const sameTimeOlder: OrderView = { ...older, id: 'OB20261031-001', createdAt: '2026-10-31T03:00:00.000Z' }
+  const sameTimeNewer: OrderView = { ...newer, id: 'OB20261031-002', createdAt: '2026-10-31T03:00:00.000Z' }
+  assert.deepEqual(activePicks([sameTimeNewer, sameTimeOlder]), [{ binCode: 'B', sequence: 4, orderId: 'OB20261031-002' }])
 })
 
 test('汇总只把当天入出库算进今日', () => {
